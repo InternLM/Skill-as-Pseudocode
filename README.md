@@ -18,7 +18,7 @@
 This repository contains the reference implementation of SaP — a verified
 pipeline that converts free-form markdown skill libraries into typed
 pseudocode contracts, plus the evaluation hooks used to measure SaP against
-the [Graph-of-Skills](https://github.com/) retrieval baseline on ALFWorld
+the [Graph-of-Skills](https://github.com/davidliuk/graph-of-skills) retrieval baseline on ALFWorld
 and SkillsBench.
 
 <p align="center">
@@ -88,7 +88,7 @@ sap/
 
 ```bash
 # 1. Clone the upstream evaluation repo (Graph-of-Skills) next to this one
-git clone https://github.com/.../graph-of-skills.git
+git clone https://github.com/davidliuk/graph-of-skills.git
 export GOS_REPO=$(pwd)/graph-of-skills
 
 # 2. Apply the SaP eval patches
@@ -170,12 +170,27 @@ defaults) so it can be relocated without code edits:
 
 If you find this work useful, please cite our paper:
 
+[ACL Anthology](https://aclanthology.org/2026.findings-emnlp.889/) · [BibTeX](https://aclanthology.org/2026.findings-emnlp.889.bib)
+
 ```bibtex
-@article{li2026sap,
-  title   = {Skill-as-Pseudocode: Refactoring Skill Libraries to Pseudocode for LLM Agents},
-  author  = {Li, Xinze and Zang, Yuhang and Cao, Yixin and Sun, Aixin},
-  journal = {arXiv preprint arXiv:2605.27955},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2605.27955}
+@inproceedings{li-etal-2026-skill-pseudocode,
+    title = "Skill-as-Pseudocode: Refactoring Skill Libraries to Pseudocode for {LLM} Agents",
+    author = "Li, Xinze  and
+      Zang, Yuhang  and
+      Cao, Yixin  and
+      Sun, Aixin",
+    editor = "Lee, Hung-Yi  and
+      Dev, Sunipa  and
+      Li, Jessy  and
+      Elliott, Desmond",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2026",
+    month = oct,
+    year = "2026",
+    address = "Budapest, Hungary",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-emnlp.889/",
+    doi = "10.18653/2026.findings-emnlp.889",
+    pages = "18840--18860",
+    ISBN = "979-8-89176-462-0"
 }
 ```
