@@ -199,8 +199,8 @@ def calibrate_policy(
 
     return {
         "best_policy":     best_policy,
-        "best_policy_dict": asdict(best_policy),
-        "best_kappa":      best["kappa"],
+        "best_policy_dict": None if best_policy is None else asdict(best_policy),
+        "best_kappa":      None if best is None else best["kappa"],
         "best_fp_rate":    None if best is None else best["fp_auto"],
         "fp_assessed":     any(r["fp_auto"] is not None for r in rows),
         "fp_constraint_satisfied": (None if best is None or best["fp_auto"] is None
