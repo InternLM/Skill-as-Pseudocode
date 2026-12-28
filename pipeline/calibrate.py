@@ -106,7 +106,10 @@ def main():
     )
 
     best_policy = result["best_policy"]
-    save_json(policy_to_dict(best_policy), OUT / "policy_calibrated.json")
+    if best_policy is not None:
+        save_json(policy_to_dict(best_policy), OUT / "policy_calibrated.json")
+    else:
+        print("No policy selected: neither measured negative controls nor gold labels support a valid operating point.")
     save_json({k: v for k, v in result.items() if k != "best_policy"},
                 OUT / "calibration_report.json")
 
@@ -124,15 +127,22 @@ def main():
     L.append(f"  Negative controls: {len(neg_profiles)}")
     L.append(f"  FP target:         {args.fp_target*100:.0f}%")
     L.append("")
-    L.append(f"  Best (auto_threshold, review_threshold) = "
-              f"({best_policy.auto_promote_threshold:.2f}, "
-              f"{best_policy.review_threshold:.2f})")
+    if best_policy is None:
+        L.append("  Best operating point: UNAVAILABLE")
+    else:
+        L.append(f"  Best (auto_threshold, review_threshold) = "
+                  f"({best_policy.auto_promote_threshold:.2f}, "
+                  f"{best_policy.review_threshold:.2f})")
     L.append("")
     L.append(f"  Result on candidates:")
     L.append(f"    n_auto:    {result['best_n_auto']}")
     L.append(f"    n_review:  {result['best_n_review']}")
     L.append(f"    n_reject:  {result['best_n_reject']}")
-    L.append(f"  FP rate (auto on negatives):  {result['best_fp_rate']*100:.1f}%")
+    if result["best_fp_rate"] is None:
+        L.append("  FP rate (auto on negatives):  UNASSESSED (no negative controls)")
+    else:
+        L.append(f"  FP rate (auto on negatives):  {result['best_fp_rate']*100:.1f}%")
+    L.append(f"  FP constraint satisfied:     {result['fp_constraint_satisfied']}")
     if result["best_kappa"] is not None:
         L.append(f"  Cohen's κ (gold subset):      {result['best_kappa']:.3f}")
     L.append("")
