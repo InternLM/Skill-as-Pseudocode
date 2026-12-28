@@ -57,5 +57,29 @@ class MissingNegativeControlTests(unittest.TestCase):
         self.assertTrue(all(row["fp_auto"] is None for row in curve))
 
 
+    def test_fp_constraint_uses_unrounded_rate(self):
+        # 151 / 3000 = 5.0333...%; rounding to 3 decimals gives 0.050
+        # and would incorrectly pass a 5% constraint.
+        positive = {
+            "binding_rate": 1.0, "coverage": 1.0,
+            "replacement_rate": 1.0, "risk": 0.0,
+        }
+        negative = {
+            "binding_rate": 0.0, "coverage": 0.0,
+            "replacement_rate": 0.0, "risk": 1.0,
+        }
+        result = calibrate_policy(
+            profiles=[positive],
+            negative_profiles=[positive] * 151 + [negative] * 2849,
+            fp_target=0.05,
+            auto_thresh_grid=[0.30],
+            review_thresh_grid=[0.10],
+        )
+        self.assertAlmostEqual(result["best_fp_rate"], 151 / 3000)
+        self.assertGreater(result["best_fp_rate"], 0.05)
+        self.assertFalse(result["fp_constraint_satisfied"])
+        self.assertEqual(result["feasible_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
