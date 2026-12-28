@@ -134,7 +134,10 @@ def calibrate_policy(
             fp_auto_or_review = sum(1 for d in neg_decisions
                                          if d in ("auto_promote", "review")) / max(n_neg, 1)
         else:
-            fp_auto = 0.0; fp_auto_or_review = 0.0
+            # Missing negative controls means the FP rate is unassessed,
+            # not that the observed false-positive rate is zero.
+            fp_auto = None
+            fp_auto_or_review = None
 
         # Cohen's κ vs gold (if available)
         if gold_pairs:
@@ -150,26 +153,37 @@ def calibrate_policy(
             "n_auto":           n_auto,
             "n_review":         n_review,
             "n_reject":         n_reject,
-            "fp_auto":          round(fp_auto, 3),
-            "fp_auto_or_review": round(fp_auto_or_review, 3),
+            "fp_auto":          None if fp_auto is None else fp_auto,
+            "fp_auto_or_review": None if fp_auto_or_review is None else fp_auto_or_review,
             "kappa":            kappa if kappa is None else round(kappa, 3),
         })
 
         if verbose:
+            fp_text = "UNASSESSED" if fp_auto is None else f"{fp_auto:.2%}"
             print(f"  auto={a:.2f} rev={r:.2f}  "
                   f"n_auto={n_auto:>3} n_rev={n_review:>3} n_rej={n_reject:>3}  "
-                  f"fp={fp_auto:.2%}  κ={kappa if kappa is None else f'{kappa:.3f}'}")
+                  f"fp={fp_text}  κ={kappa if kappa is None else f'{kappa:.3f}'}")
 
     # Selection: prefer κ if gold available, else max n_auto subject to fp constraint
     def feasible(row):
+        # A threshold cannot satisfy an FP constraint that was not measured.
+        if row["fp_auto"] is None: return False
         if row["fp_auto"] > fp_target: return False
         if max_review_budget is not None and row["n_review"] > max_review_budget:
             return False
         return True
 
     feasible_rows = [r for r in rows if feasible(r)]
-    if not feasible_rows:
-        # No feasible row — pick the one with min fp_auto
+    if not feasible_rows and not any(r["fp_auto"] is not None for r in rows):
+        # With no negative controls, FP feasibility is unassessed. Gold labels
+        # can still support a kappa-based operating point, but cannot certify
+        # the FP constraint. Without gold labels there is no valid objective.
+        gold_rows = [r for r in rows if r["kappa"] is not None
+                     and (max_review_budget is None
+                          or r["n_review"] <= max_review_budget)]
+        best = (max(gold_rows, key=lambda r: r["kappa"]) if gold_rows else None)
+    elif not feasible_rows:
+        # Controls were measured, but no operating point met the FP constraint.
         best = min(rows, key=lambda r: r["fp_auto"])
     elif any(r["kappa"] is not None for r in feasible_rows):
         # Maximize κ
@@ -178,18 +192,22 @@ def calibrate_policy(
         # No gold — maximize n_auto (subject to fp constraint)
         best = max(feasible_rows, key=lambda r: (r["n_auto"], -r["fp_auto"]))
 
-    best_policy = replace(base,
+    best_policy = (replace(base,
                             auto_promote_threshold=best["auto_threshold"],
                             review_threshold=best["review_threshold"])
+                   if best is not None else None)
 
     return {
         "best_policy":     best_policy,
-        "best_policy_dict": asdict(best_policy),
-        "best_kappa":      best["kappa"],
-        "best_fp_rate":    best["fp_auto"],
-        "best_n_auto":     best["n_auto"],
-        "best_n_review":   best["n_review"],
-        "best_n_reject":   best["n_reject"],
+        "best_policy_dict": None if best_policy is None else asdict(best_policy),
+        "best_kappa":      None if best is None else best["kappa"],
+        "best_fp_rate":    None if best is None else best["fp_auto"],
+        "fp_assessed":     any(r["fp_auto"] is not None for r in rows),
+        "fp_constraint_satisfied": (None if best is None or best["fp_auto"] is None
+                                    else best["fp_auto"] <= fp_target),
+        "best_n_auto":     None if best is None else best["n_auto"],
+        "best_n_review":   None if best is None else best["n_review"],
+        "best_n_reject":   None if best is None else best["n_reject"],
         "fp_target":       fp_target,
         "feasible_count":  len(feasible_rows),
         "total_grid_count": len(rows),
@@ -223,12 +241,12 @@ def build_operating_curve(
             fp_auto = (sum(1 for d in neg_decisions if d == "auto_promote") /
                         max(len(neg_decisions), 1))
         else:
-            fp_auto = 0.0
+            fp_auto = None
         rows.append({
             "auto_threshold":  t,
             "review_threshold": rev,
             "n_auto":           n_auto,
             "n_review":         n_review,
-            "fp_auto":          round(fp_auto, 3),
+            "fp_auto":          fp_auto,
         })
     return rows
