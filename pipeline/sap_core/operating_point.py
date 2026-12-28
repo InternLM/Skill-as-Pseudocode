@@ -247,6 +247,6 @@ def build_operating_curve(
             "review_threshold": rev,
             "n_auto":           n_auto,
             "n_review":         n_review,
-            "fp_auto":          None if fp_auto is None else round(fp_auto, 3),
+            "fp_auto":          fp_auto,
         })
     return rows
