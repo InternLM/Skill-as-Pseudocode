@@ -159,9 +159,10 @@ def calibrate_policy(
         })
 
         if verbose:
+            fp_text = "UNASSESSED" if fp_auto is None else f"{fp_auto:.2%}"
             print(f"  auto={a:.2f} rev={r:.2f}  "
                   f"n_auto={n_auto:>3} n_rev={n_review:>3} n_rej={n_reject:>3}  "
-                  f"fp={fp_auto:.2%}  κ={kappa if kappa is None else f'{kappa:.3f}'}")
+                  f"fp={fp_text}  κ={kappa if kappa is None else f'{kappa:.3f}'}")
 
     # Selection: prefer κ if gold available, else max n_auto subject to fp constraint
     def feasible(row):
