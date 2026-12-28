@@ -178,7 +178,9 @@ def calibrate_policy(
         # With no negative controls, FP feasibility is unassessed. Gold labels
         # can still support a kappa-based operating point, but cannot certify
         # the FP constraint. Without gold labels there is no valid objective.
-        gold_rows = [r for r in rows if r["kappa"] is not None]
+        gold_rows = [r for r in rows if r["kappa"] is not None
+                     and (max_review_budget is None
+                          or r["n_review"] <= max_review_budget)]
         best = (max(gold_rows, key=lambda r: r["kappa"]) if gold_rows else None)
     elif not feasible_rows:
         # Controls were measured, but no operating point met the FP constraint.
