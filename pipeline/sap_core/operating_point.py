@@ -153,8 +153,8 @@ def calibrate_policy(
             "n_auto":           n_auto,
             "n_review":         n_review,
             "n_reject":         n_reject,
-            "fp_auto":          None if fp_auto is None else round(fp_auto, 3),
-            "fp_auto_or_review": None if fp_auto_or_review is None else round(fp_auto_or_review, 3),
+            "fp_auto":          None if fp_auto is None else fp_auto,
+            "fp_auto_or_review": None if fp_auto_or_review is None else fp_auto_or_review,
             "kappa":            kappa if kappa is None else round(kappa, 3),
         })
 
