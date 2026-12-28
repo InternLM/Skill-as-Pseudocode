@@ -109,7 +109,12 @@ def main():
     if best_policy is not None:
         save_json(policy_to_dict(best_policy), OUT / "policy_calibrated.json")
     else:
+        stale_policy = OUT / "policy_calibrated.json"
+        if stale_policy.exists():
+            stale_policy.unlink()
         print("No policy selected: neither measured negative controls nor gold labels support a valid operating point.")
+    if result["best_policy"] is not None and not result["fp_assessed"]:
+        print("WARNING: the selected operating point is based on gold labels only; FP constraint is UNASSESSED.")
     save_json({k: v for k, v in result.items() if k != "best_policy"},
                 OUT / "calibration_report.json")
 
