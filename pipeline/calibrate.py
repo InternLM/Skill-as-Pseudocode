@@ -151,14 +151,17 @@ def main():
     L.append("")
     L.append("  Operating Curve (auto_threshold → n_auto, fp_auto):")
     for row in curve:
+        fp_text = ("UNASSESSED" if row["fp_auto"] is None
+                   else f"{row['fp_auto']*100:.1f}%")
         L.append(f"    auto={row['auto_threshold']:.2f} rev={row['review_threshold']:.2f}  "
                   f"n_auto={row['n_auto']:>3} n_review={row['n_review']:>3} "
-                  f"fp={row['fp_auto']*100:.1f}%")
+                  f"fp={fp_text}")
     text = "\n".join(L)
     (OUT / "calibration_report.txt").write_text(text)
     print()
     print(text)
-    print(f"\nwrote {OUT / 'policy_calibrated.json'}")
+    if best_policy is not None:
+        print(f"\nwrote {OUT / 'policy_calibrated.json'}")
     print(f"wrote {OUT / 'calibration_report.txt'}")
     print(f"wrote {OUT / 'operating_curve.json'}")
 
